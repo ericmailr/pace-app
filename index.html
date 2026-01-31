@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pace Counter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: system-ui, sans-serif;
+    background: #111;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    text-align: center;
+    max-width: 400px;
+}
+
+input, button {
+    font-size: 1.2rem;
+    padding: 8px;
+    margin: 6px;
+    width: 100%;
+}
+
+#counter {
+    font-size: 3rem;
+    margin-top: 20px;
+}
+
+#time {
+    opacity: 0.7;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Pace Counter</h1>
+
+    <input id="target" type="number" step="0.01" placeholder="Target distance">
+    <input id="minutes" type="number" placeholder="Minutes">
+
+    <button id="startBtn">Start</button>
+
+    <div id="counter">0.00</div>
+    <div id="time">00:00</div>
+</div>
+
+<script>
+let timerId = null;
+
+document.getElementById("startBtn").addEventListener("click", start);
+
+function start() {
+    if (timerId) clearInterval(timerId);
+
+    const target = parseFloat(document.getElementById("target").value);
+    const minutes = parseFloat(document.getElementById("minutes").value);
+
+    if (!target || !minutes) {
+        alert("Enter both numbers.");
+        return;
+    }
+
+    const durationMs = minutes * 60 * 1000;
+    const startTime = Date.now();
+
+    timerId = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+
+        const value = target * progress;
+
+        document.getElementById("counter").textContent =
+            value.toFixed(2);
+
+        const secs = Math.floor(elapsed / 1000);
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+
+        document.getElementById("time").textContent =
+            `${m}:${s.toString().padStart(2, "0")}`;
+
+        if (progress >= 1) {
+            clearInterval(timerId);
+            timerId = null;
+        }
+
+    }, 100);
+}
+</script>
+
+</body>
+</html>
